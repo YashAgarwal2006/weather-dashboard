@@ -16,6 +16,15 @@ const Weather=()=>{
     const [hourly,setHourly] = useState([]);
     const [daily, setDaily] = useState([])
 
+    const [searchHistory, setSearchHistory] = useState([]);
+    const [showHistory,setShowHistory] = useState(false);
+
+    const [weatherCache, setWeatherCache] = useState({})
+
+    const filteredHistory = searchHistory.filter((item)=>{
+      return String(item).toLowerCase().startsWith(city.toLowerCase());
+    })
+
     useEffect(() => {
       if(navigator.geolocation){
         navigator.geolocation.getCurrentPosition((position)=>{
@@ -24,7 +33,28 @@ const Weather=()=>{
           fetchWeatherData(url);
         })
       }
-    }, [])
+      const savedHistory = localStorage.getItem("weatherHistory");
+      if(savedHistory){
+        setSearchHistory(JSON.parse(savedHistory));
+      }
+
+      const savedCache = localStorage.getItem("weatherCache");
+      if(savedCache){
+        setWeatherCache(JSON.parse(savedCache));
+      }
+    }, []);
+
+    useEffect(() => {
+      localStorage.setItem("weatherCache",
+        JSON.stringify(weatherCache)
+      );
+    }, [weatherCache])
+    
+
+    useEffect(() => {
+      localStorage.setItem("weatherHistory",JSON.stringify(searchHistory));
+    }, [searchHistory])
+    
 
 
   const fetchWeatherData=async(url)=>{
@@ -39,12 +69,32 @@ const Weather=()=>{
   }
 
   const searchByCity=async()=>{
+    //try cachine
+    const key=city.toLowerCase();
+    if(weatherCache[key]){
+      console.log("Loaded from Cache");
+      const start=performance.now();
+      weatherReport(weatherCache[key]);
+      const end = performance.now();
+      console.log("Cache time:",end-start," ms");
+      setShowHistory(false);
+      return;
+    }
+
+
     try{
+      const start = performance.now();
       const urlsearch=`http://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apikey}`;
       const response = await axios.get(urlsearch);
+      const end = performance.now();
+      console.log("Loaded from API");
+      console.log("API response time:",end-start," ms");
       const data = response.data;
       console.log(data);
+      setWeatherCache(prev=>({...prev,[key]:data}));
+      updateHistory(data.name)
       weatherReport(data);
+      setShowHistory(false);
     }catch(err){
       console.log("Error fetching weather data : ",err);
     }
@@ -66,6 +116,8 @@ const Weather=()=>{
       setWeather(data);
       console.log(data.name, data.sys.country);
 
+      //updateHistory(city);
+
       console.log(Math.floor(data.main.temp-273));
       //document.getElementById("temperature").innerText = Math.floor(data.main.temp-273)+"°C"
 
@@ -75,6 +127,8 @@ const Weather=()=>{
       let icon1 = data.weather[0].icon;
       let iconurl = "https://openweathermap.org/img/wn/"+icon1+".png";
       setIcon(iconurl);
+
+      console.log(showHistory);
     }catch(err){
       console.log("Error fetching weather data : ",err);
     }
@@ -99,6 +153,19 @@ const Weather=()=>{
     return (temp-273)*1.8 + 32;
   }
 
+  const updateHistory=(searchedCity)=>{
+    let updatedHistory = searchHistory.filter(
+      (item)=> item.toLowerCase() !== searchedCity.toLowerCase()
+    )
+    updatedHistory.unshift(searchedCity);
+    if(updatedHistory.length>5)updatedHistory.pop();
+    setSearchHistory(updatedHistory);
+  }
+
+  const deleteHistoryItem=(itemToDelete)=>{
+    const updatedHistory = searchHistory.filter((item)=> item!==itemToDelete);
+    setSearchHistory(updatedHistory);
+  }
   return (
     <div>
       <div className="header">
@@ -106,8 +173,35 @@ const Weather=()=>{
         <div className="search-container">
           <input type="text" name="" id="input" 
           placeholder="Enter city name" value={city} 
+          onFocus={()=>{
+            console.log("input focused")
+            setShowHistory(true)}
+          }
           onChange={(e)=>setCity(e.target.value)} />
-          <button id="search" onClick={searchByCity}>Search</button>
+          
+          {showHistory && searchHistory.length>0 && (
+            <div className="history-dropdown">
+              {filteredHistory.map((item,index)=>{
+                return (<div key={index} className="history-item"
+                onClick={()=>{
+                  setCity(item);
+                  setShowHistory(false);
+                }}>{item} 
+                <button className="delete-history" 
+                onClick={(e)=>{
+                  e.stopPropagation();
+                  deleteHistoryItem(item)}}>X</button>
+                </div>);
+                
+              })}
+            </div>
+          )}
+          
+          <button id="search" onClick={()=>{
+            setShowHistory(false);
+            searchByCity();
+            }
+            }>Search</button>
           <select id="unit" value={unit} onChange={(e)=>setUnit(e.target.value)}>
             <option value="C">Celsius</option>
             <option value="F">Fahrenheit</option>

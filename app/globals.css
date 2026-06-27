@@ -161,4 +161,43 @@ main {
     font-size: 15px;
     background-color: white;
     cursor: pointer;
+    position:relative;
+}
+.history-dropdown{
+
+ position:absolute;
+ top:45px;
+ left:0;
+ width: 50%;
+ background:aliceblue;
+
+ border-radius:10px;
+
+ z-index:1000;
+
+ overflow:hidden;
+
+ box-shadow:0px 4px 10px rgba(0,0,0,0.2);
+
+}
+
+
+.history-item{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:10px;
+
+}
+
+.delete-history{
+    border:none;
+    background:none;
+    cursor:pointer;
+    font-size:18px;
+}
+.history-item:hover{
+
+ background:#eeeeee;
+
 }
