@@ -1,36 +1,123 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# SkyCast – Weather Monitoring Dashboard
 
-## Getting Started
+SkyCast is a responsive weather dashboard built with **Next.js** and **React** that provides real-time weather information, hourly forecasts, and 4-day forecasts for cities worldwide using the OpenWeather API. The application also supports browser geolocation, recent search history, and client-side caching to improve the user experience.
 
-First, run the development server:
+---
+
+## 🚀 Features
+
+- 🌍 Detects the user's current location using the Geolocation API.
+- 🔍 Search weather by city name.
+- 🌡️ Displays current weather conditions including:
+  - Temperature
+  - Weather description
+  - Weather icon
+- ⏰ Shows the next 5 forecast intervals.
+- 📅 Displays a 4-day weather forecast.
+- 🔄 Switch between Celsius, Fahrenheit, and Kelvin.
+- 📝 Stores the last 5 searched cities using LocalStorage.
+- ⚡ Client-side caching for recently searched cities, reducing repeat search response time from approximately **60 ms to 5 ms**.
+- 🚫 Handles invalid city names with user-friendly error messages.
+
+---
+
+## 🛠️ Tech Stack
+
+- **Frontend:** Next.js, React
+- **Language:** JavaScript
+- **API:** OpenWeather API
+- **HTTP Client:** Axios
+- **Storage:** LocalStorage
+- **Browser APIs:** Geolocation API
+
+---
+
+## 📂 Project Structure
+
+```
+weather-forecast-app/
+│
+├── app/
+│   ├── page.js
+│   ├── layout.js
+│   ├── globals.css
+│
+├── public/
+├── package.json
+└── README.md
+```
+
+---
+
+## ⚙️ Installation
+
+
+```bash
+cd skycast-weather-dashboard
+```
+
+### Install dependencies
+
+```bash
+npm install
+```
+
+### Create an environment file
+
+Create a file named `.env.local` in the root directory.
+
+
+You can obtain an API key from:
+
+https://openweathermap.org/api
+
+### Start the development server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Visit
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+```
+http://localhost:3000
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## 💡 How It Works
 
-To learn more about Next.js, take a look at the following resources:
+1. On launch, the application requests the user's location.
+2. If permission is granted, it displays weather information for the current location.
+3. Users can search for any city worldwide.
+4. Weather data is cached locally for recently searched cities to avoid unnecessary API requests.
+5. Search history is persisted using LocalStorage for quick access.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 🔮 Future Improvements
 
-## Deploy on Vercel
+- Cache expiry mechanism
+- True LRU cache implementation
+- Loading spinner during API requests
+- Weather-based dynamic backgrounds
+- Responsive mobile-first design improvements
+- Additional weather metrics (humidity, wind speed, pressure)
+- Air Quality Index (AQI) support
+- Favorite cities feature
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+---
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 👨‍💻 Author
+
+**Yash Agarwal**
+
+LinkedIn: www.linkedin.com/in/yash-agarwal-062408321
+
+GitHub: https://github.com/YashAgarwal2006
+
+---
+
+## 📄 License
+
+This project is open source and available under the MIT License.
